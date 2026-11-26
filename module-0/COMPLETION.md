@@ -12,7 +12,7 @@ completion record" (Parts 3 and 6).
 | Part | What | Done when | Status |
 | ---- | ---- | --------- | ------ |
 | 1 | Pre-reading | Read the three items | ☐ |
-| 2 | Install and verify tools | `codemie-claude` runs; Dial opens | ☐ |
+| 2 | Install and verify tools | `codemie-claude` runs; Dial opens | ◐ `codemie-claude` verified, Dial pending |
 | 3 | Account and budget | Account chosen; credit visible or usage record confirmed | ◐ account chosen, confirmation pending |
 | 4 | Working environment | Clone, edit, commit and push a Markdown repo | ☑ |
 | 5 | Submission flow | Know where submissions go and what one looks like | ☐ |
@@ -31,13 +31,22 @@ completion record" (Parts 3 and 6).
 
 ## Part 2 — Tools
 
-- [ ] CodeMie CLI installed (`codemie setup`)
-- [ ] Claude Code installed at the supported version (`codemie install claude --supported`) and verified with a test request
+- [x] CodeMie CLI installed: `@codemieai/code` 0.17.3, SSO profile signed in to
+  `codemie.lab.epam.com` (`codemie profile login`)
+- [x] Claude Code verified through CodeMie with a test request (2026-11-26):
+  `codemie-claude --task "Reply with exactly: hello from codemie"` returned
+  `hello from codemie`
 - [ ] Dial opens: <https://chat.lab.epam.com/>
 - [ ] Optional: Cursor
 - [ ] Optional: GitHub Copilot
 
-Claude Code itself is installed and working: it was used for the Part 7 self-check.
+**Version note.** Claude Code is v2.1.332. CodeMie's "supported" version is 2.1.281,
+and `codemie install claude --supported` offers to downgrade to it. I did not downgrade:
+`codemie-claude` works on 2.1.332, and the same binary is my primary tool through my
+personal licence. If a CodeMie feature fails because of the version, I will downgrade then.
+
+Day-to-day work runs on plain Claude Code under the personal licence (Part 3). CodeMie
+is the verified backup, so the program allocation is available if personal limits run out.
 
 ## Part 3 — Account and budget
 
