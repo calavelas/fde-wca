@@ -12,7 +12,7 @@ completion record" (Parts 3 and 6).
 | Part | What | Done when | Status |
 | ---- | ---- | --------- | ------ |
 | 1 | Pre-reading | Read the three items | ☐ |
-| 2 | Install and verify tools | `codemie-claude` runs; Dial opens | ◐ `codemie-claude` verified, Dial pending |
+| 2 | Install and verify tools | `codemie-claude` runs; Dial opens | ☑ |
 | 3 | Account and budget | Account chosen; credit visible or usage record confirmed | ◐ account chosen, confirmation pending |
 | 4 | Working environment | Clone, edit, commit and push a Markdown repo | ☑ |
 | 5 | Submission flow | Know where submissions go and what one looks like | ☐ |
@@ -36,7 +36,7 @@ completion record" (Parts 3 and 6).
 - [x] Claude Code verified through CodeMie with a test request (2026-11-26):
   `codemie-claude --task "Reply with exactly: hello from codemie"` returned
   `hello from codemie`
-- [ ] Dial opens: <https://chat.lab.epam.com/>
+- [x] Dial opens: <https://chat.lab.epam.com/> (checked 2026-11-26, signed in on DIAL 1.50)
 - [ ] Optional: Cursor
 - [ ] Optional: GitHub Copilot
 
@@ -84,8 +84,9 @@ is the verified backup, so the program allocation is available if personal limit
 - [x] Three acceptance checks run and passed; three extra edge-case checks added
 - [x] `NOTES.md` records the results, the account and the usage reading
 - [x] Committed and pushed
-- [ ] Package uploaded to the self-check submission in Learn: `SPEC.md`, `NOTES.md`,
-  `orders2json.py`, `samples/`
+- [ ] Package (`SPEC.md`, `NOTES.md`, `orders2json.py`, `samples/`) placed where
+  Admin & Operations direct. Asked in Teams **Support**, since the guide does not name
+  the Module 0 submissions folder.
 - [ ] Admin & Operations confirmed receipt in **Support**
 
 ## Part 8 — Live session (optional)
