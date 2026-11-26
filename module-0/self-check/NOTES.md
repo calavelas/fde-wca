@@ -42,11 +42,18 @@ the spec, I would add: "Blank lines are ignored and are not counted as rows."
 
 ## Account and usage
 
-- **Account:** personal Claude Code session (not CodeMie).
-- **Usage method:** fallback (Part 6). Per-session usage is not shown, so I record
-  the start and end totals and the difference. I will raise this in **Support** so
-  Admin & Operations can confirm the fallback for my setup.
+- **Account:** personal Claude Code licence (not CodeMie).
+- **Usage method:** per-session reading from Claude Code's `/usage` panel. This
+  setup shows per-session usage, so the start/end fallback is not needed.
 
-| Date | Session | Start total | End total | Difference |
-| ---- | ------- | ----------- | --------- | ---------- |
-| 2026-11-26 | Module 0 self-check (spec, build, checks) | _TODO_ | _TODO_ | _TODO_ |
+| Date | Session | Model | Tokens | Estimated cost |
+| ---- | ------- | ----- | ------ | -------------- |
+| 2026-11-26 | Module 0 self-check (repo setup, spec, build, checks) | claude-opus-5-5 | 40 input, 11.3k output, 1.4M cache read, 52.2k cache write | $0.93 |
+| 2026-11-26 | (same session, background) | claude-haiku-5-5 | 1.2k input, 166 output | $0.0002 |
+
+API duration 2m 30s; wall-clock duration 26m 53s. The cost shown is Claude Code's
+own estimate at API rates. The session ran on a subscription, so this is the measured
+usage for the session, not an amount billed.
+
+The reading covers the whole session. That includes setting up the repository and
+reviewing the Module 0 guide, not only the build.
