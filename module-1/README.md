@@ -39,32 +39,35 @@ improves the playbook.
 
 ```
 module-1/
-  README.md                      this page
+  README.md                          this page
   practice/
-    scenario-02-specs.md         the spec: Parts 1–5
+    scenario-02-specs.md             the one spec: the whole design, concise
     docs/
-      03a-data-contracts.md      formats, hashes, CLI and messages
-      playbook-v0.md             our assumed rules, for senior lawyers to correct
-      overview.html              plain summary, discovery brief, design overview
-      flow-diagram.html          the flow on one page
+      01-problem-and-metrics.md      detailed parts 1–5
+      02-delegation-analysis.md
+      03-agent-specification.md
+      03a-data-contracts.md          formats, hashes, CLI and messages
+      04-validation-design.md
+      05-assumptions-and-unknowns.md
+      playbook-v0.md                 our assumed rules, for senior lawyers to correct
+      overview.html                  plain summary, discovery brief, design overview
+      flow-diagram.html              the flow on one page
 ```
 
 ## Reading order
 
-| # | Where | What it answers | Read if you have |
-| - | ----- | --------------- | ---------------- |
-| 1 | [Spec, Part 1](practice/scenario-02-specs.md#part-1-problem-statement-and-success-metrics) | What is wrong, what it costs, how success is measured (M1–M8) | 5 min |
-| 2 | [Spec, Part 2](practice/scenario-02-specs.md#part-2-delegation-analysis) | What the AI does, what people do, and why (FA / AL / HL) | 5 min |
-| 3 | [Spec, Part 3](practice/scenario-02-specs.md#part-3-agent-specification) | Exactly how it behaves: states, rules D-1…D-10, escalations, integrations | 20 min |
-| 3a | [docs/03a-data-contracts.md](practice/docs/03a-data-contracts.md) | Formats, hashes, CLI and messages, for whoever builds it | reference |
-| 4 | [Spec, Part 4](practice/scenario-02-specs.md#part-4-validation-design) | Edge cases, failure modes, quiet-failure detectors, the go-live gate, 44 build checks | 15 min |
-| 5 | [Spec, Part 5](practice/scenario-02-specs.md#part-5-assumptions-and-unknowns) | Everything we assumed (U-1…U-11) and what to ask the client | 10 min |
-| — | [docs/playbook-v0.md](practice/docs/playbook-v0.md) | Our assumed rules, framework fixed, content for senior lawyers to correct | reference |
-| — | [docs/overview.html](practice/docs/overview.html) | A plain summary, the discovery brief and a design overview, for discussion | 5 min |
-| — | [docs/flow-diagram.html](practice/docs/flow-diagram.html) | The whole flow on one page | 2 min |
-
-In the key decisions below and inside the spec, "02" means Part 2, "03 D-5" means rule
-D-5 in Part 3, and so on.
+| # | File | What it answers | Read if you have |
+| - | ---- | --------------- | ---------------- |
+| — | [scenario-02-specs.md](practice/scenario-02-specs.md) | **The spec: the whole design in one file** | 15 min |
+| 1 | [01-problem-and-metrics.md](practice/docs/01-problem-and-metrics.md) | What is wrong, what it costs, how success is measured (M1–M8) | 5 min |
+| 2 | [02-delegation-analysis.md](practice/docs/02-delegation-analysis.md) | What the AI does, what people do, and why (FA / AL / HL) | 5 min |
+| 3 | [03-agent-specification.md](practice/docs/03-agent-specification.md) | Exactly how it behaves: states, rules D-1…D-10, escalations, integrations | 20 min |
+| 3a | [03a-data-contracts.md](practice/docs/03a-data-contracts.md) | Formats, hashes, CLI and messages, for whoever builds it | reference |
+| 4 | [04-validation-design.md](practice/docs/04-validation-design.md) | Edge cases, failure modes, quiet-failure detectors, the go-live gate, 44 build checks | 15 min |
+| 5 | [05-assumptions-and-unknowns.md](practice/docs/05-assumptions-and-unknowns.md) | Everything we assumed (U-1…U-11) and what to ask the client | 10 min |
+| — | [playbook-v0.md](practice/docs/playbook-v0.md) | Our assumed rules, framework fixed, content for senior lawyers to correct | reference |
+| — | [overview.html](practice/docs/overview.html) | A plain summary, the discovery brief and a design overview, for discussion | 5 min |
+| — | [flow-diagram.html](practice/docs/flow-diagram.html) | The whole flow on one page | 2 min |
 
 ## Key decisions
 
@@ -80,5 +83,5 @@ D-5 in Part 3, and so on.
 ## Status
 
 Draft design, not built. Every rule in the playbook and every figure marked as an
-assumption needs client confirmation (Part 5). The command-line prototype described in Part 3
+assumption needs client confirmation (05). The command-line prototype described in 03
 and 03a has not been built yet.

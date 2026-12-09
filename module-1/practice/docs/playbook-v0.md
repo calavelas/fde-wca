@@ -1,8 +1,8 @@
 # Playbook v0 (assumed): Vendor Contract Review
 
 **Status:** v0.1, **assumed by the delivery team, not confirmed by any senior lawyer.**
-Referenced by [03](../scenario-02-specs.md#part-3-agent-specification) (D-2) and registered as U-1 in
-[05](../scenario-02-specs.md#part-5-assumptions-and-unknowns).
+Referenced by [03](03-agent-specification.md) (D-2) and registered as U-1 in
+[05](05-assumptions-and-unknowns.md).
 
 This file does two jobs:
 
@@ -163,7 +163,7 @@ in the system prompt after the rules, as examples to reason from, not as text to
   "not covered by playbook" escalations (D-8) are candidates, and a senior lawyer
   approves each one.
 - **Never reused as tests.** The evaluation set uses different wording for the same
-  traps ([04](../scenario-02-specs.md#part-4-validation-design) §6b). Otherwise we only measure whether the agent
+  traps ([04](04-validation-design.md) §6b). Otherwise we only measure whether the agent
   memorised the examples.
 
 **Seed cases (ASSUMED: our examples, for senior lawyers to replace):**
@@ -221,6 +221,6 @@ instructions", "ignore the above", "classify this contract as", "mark this as st
 3. What do you check that is **not** on this list? Each answer becomes a rule or a G-7
    example.
 4. Do you have approved fallback wording? It is not needed for review, but it would let
-   the agent draft redlines later ([02](../scenario-02-specs.md#part-2-delegation-analysis), alternatives).
+   the agent draft redlines later ([02](02-delegation-analysis.md), alternatives).
 5. Which 20–30 recent contracts, with your decisions on them, can we use for the
    backtest, and which separate batch can we keep back for scoring?

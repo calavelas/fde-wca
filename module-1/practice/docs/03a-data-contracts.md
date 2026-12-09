@@ -2,7 +2,7 @@
 
 **Status:** draft 2
 
-The exact formats, hashes and messages that [03](../scenario-02-specs.md#part-3-agent-specification) refers to.
+The exact formats, hashes and messages that [03](03-agent-specification.md) refers to.
 A coding agent builds from this file plus the D-rules in 03. Types use a compact
 TypeScript-like notation: `?` means optional, `|` means one of, `[]` means a list.
 Every field not marked optional is required. Unknown fields are rejected.
