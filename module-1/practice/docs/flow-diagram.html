@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contract Review Flow</title></head><body>
+<style>
+:root{--foreground:#17202b;--muted-foreground:#5b6675;--border:#dde2e8;--card:#fff;--secondary:#eef1f5;--secondary-foreground:#17202b;--radius:8px;--font-sans:system-ui,sans-serif;
+--chart-1:#2d4fa3;--chart-2:#1f7a4d;--chart-3:#9a6200;--chart-4:#7a4fb3;--destructive:#b3322b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--foreground:#e4e8ee;--muted-foreground:#98a3b2;--border:#2a323d;--card:#181e26;--secondary:#232b36;--secondary-foreground:#e4e8ee;
+--chart-1:#8fa9ec;--chart-2:#6fcf9f;--chart-3:#e6b45a;--chart-4:#b79ae6;--destructive:#f08a82;color-scheme:dark}}
+:root[data-theme="dark"]{--foreground:#e4e8ee;--muted-foreground:#98a3b2;--border:#2a323d;--card:#181e26;--secondary:#232b36;--secondary-foreground:#e4e8ee;
+--chart-1:#8fa9ec;--chart-2:#6fcf9f;--chart-3:#e6b45a;--chart-4:#b79ae6;--destructive:#f08a82;color-scheme:dark}
+body{background:#f6f7f9;margin:0;padding:24px 16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:#11151b}}
+:root[data-theme="dark"] body{background:#11151b}
+.wrap{max-width:900px;margin:0 auto}
+
+.wrap{font-family:var(--font-sans);font-size:13px;color:var(--foreground)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:var(--muted-foreground)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.box{flex:1 1 0;min-width:130px;border:1px solid var(--border);border-left:4px solid var(--c);border-radius:var(--radius);padding:8px 10px;background:var(--card)}
+.box b{display:block;margin-bottom:2px}
+.box small{color:var(--muted-foreground);line-height:1.35;display:block}
+.arrow{text-align:center;color:var(--muted-foreground);margin:4px 0;font-size:12px}
+.ai{--c:var(--chart-1)} .code{--c:var(--chart-4)} .human{--c:var(--chart-2)} .data{--c:var(--chart-3)} .warn{--c:var(--destructive)}
+.pct{float:right;color:var(--muted-foreground);font-size:12px;font-weight:400}
+.sub{margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;background:var(--secondary);color:var(--secondary-foreground);margin:2px 4px 0 0}
+</style>
+<div class="wrap">
+<div class="legend"><span style="--c:var(--chart-1)">AI agent</span><span style="--c:var(--chart-4)">Code (rules, gate)</span><span style="--c:var(--chart-2)">Human decides</span><span style="--c:var(--chart-3)">Data / learning</span><span style="--c:var(--destructive)">Safety</span></div>
+
+<div class="row">
+  <div class="box human"><b>1 · Upload</b><small>Contract + deal facts: deal id, vendor, type, annual value, currency, personal data, critical service</small></div>
+  <div class="box data"><b>Playbook</b><small>Rules per topic (standard / fallback / escalate / not covered) + worked cases. Starts incomplete, grows weekly</small></div>
+  <div class="box data"><b>Case library</b><small>Up to 3 confirmed past cases (same vendor or type)</small></div>
+</div>
+<div class="arrow">▼ text extracted · scan or failure → manual review (same gate)</div>
+<div class="row"><div class="box ai"><b>2 · AI review: one Claude call, whole contract</b><small>Summary · per clause: rule id, verdict, quote, confidence + what's vague · flags (definitions, carve-outs, outside terms, missing exhibits, planted text) · no rule fits → "not covered" → escalate</small></div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box code"><b>3 · Code checks the AI</b><small>Quotes really in the contract · every topic answered · rule ids valid · hidden/planted text · deal value · low/medium confidence → not category 1 · <b>code can raise, never lower</b></small></div></div>
+<div class="arrow">▼ category = most severe item + category 1 conditions · one owner lawyer · nobody can lower</div>
+<div class="row">
+  <div class="box human"><b>Cat 1 · Summary read <span class="pct">share unknown</span></b><small>Small deal, no personal data, not critical, all standard at high confidence, valid definitions. Lawyer reads summary + items + definitions + cited clauses</small></div>
+  <div class="box human"><b>Cat 2 · Full read <span class="pct">rest of ~70%</span></b><small>Matches the playbook but fails a category 1 condition (or low/medium confidence). Lawyer reads in full</small></div>
+  <div class="box human"><b>Cat 3 · Team review <span class="pct">~20%</span></b><small>Fallback (D) rule or G-7 flag. Paralegal drafts flagged clauses; owner reads in full, signs each change</small></div>
+  <div class="box human"><b>Cat 4 · Senior review <span class="pct">~10%</span></b><small>Escalate (E) rule, not covered (NC), G-1…6 flag or failed check. Owner reads in full; senior decides escalated items</small></div>
+</div>
+<div class="row" style="margin-top:8px">
+  <div class="box warn"><b>Escalation flag (every category)</b><small>Lawyer or spot-checker finds more → raise with a comment → logged, case library, weekly clinic</small></div>
+  <div class="box code"><b>Spot-checks (blind, always win)</b><small>10% of cat 2–3, 20% of cat 1 candidates: read in full before the report opens</small></div>
+  <div class="box ai"><b>Ask (chat)</b><small>Follow-up questions; quotes checked; read-only</small></div>
+</div>
+<div class="row" style="margin-top:8px">
+  <div class="box data"><b>Earning category 1</b><small>Shadow mode: summary + provisional decision → full read → pass / no pass with comment, all recorded. 59 passes in a row → general counsel switches on. Live: 20% spot-check · 10% keep rating · 70% summary read. One no pass or spot-check finding → back to trial automatically</small></div>
+</div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box code"><b>4 · Release gate</b><small>Acceptance on every contract with the right read · right roles per item · same contract, playbook and revision · every redline mapped to a signed item · signed wording = sent wording</small></div></div>
+<div class="arrow">▼</div>
+<div class="row"><div class="box human"><b>5 · Locked package sent to the vendor</b><small>Vendor's Word file with tracked changes + cover sheet of signers. The only sanctioned way out; monthly audit of what legal sent</small></div></div>
+
+<div class="row" style="margin-top:10px">
+  <div class="box data"><b>Learning loop</b><small>Overturns, raises, AI-missed notes, "not covered", Ask questions → weekly 1-hour clinic → new rules and cases (second approver) → fewer escalations</small></div>
+  <div class="box warn"><b>Safety controls</b><small>7 detectors · confirmed miss → hotfix rule in 1 day · two in a quarter or repeated failures → pause switch (back to manual routing)</small></div>
+</div>
+<div class="row" style="margin-top:8px">
+  <div class="box data"><b>Rollout</b><small>Step 0 playbook only (4 wks) → shadow mode (agent runs, lawyers work as today, weekly clinic, blind checks, category 1 ratings) → go-live when every topic ≤10% "not covered", zero confirmed misses, precision ≥80%</small></div>
+</div>
+</div>
+</body></html>

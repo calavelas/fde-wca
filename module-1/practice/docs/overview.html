@@ -103,6 +103,10 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
 .pair .node{grid-template-columns:1fr;gap:2px}
 .lanes4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .lane.l0{border-top-color:var(--accent)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trio .node{grid-template-columns:1fr;gap:2px}
+.own-risk{border-left-color:var(--risk)}
+.lanes4 .tag{align-self:flex-start}
 .split{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .out{border-radius:8px;padding:9px 14px;font-size:.88rem;font-weight:500}
 .out small{display:block;font-weight:400;font-size:.78rem;opacity:.85}
@@ -112,7 +116,7 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
   .cols,.buckets,.lanes{grid-template-columns:1fr}
   .step{grid-template-columns:1fr;gap:2px}
   .bar{flex-direction:column}
-  .pair,.split,.lanes4{grid-template-columns:1fr}
+  .pair,.split,.lanes4,.trio{grid-template-columns:1fr}
   .node{grid-template-columns:1fr;gap:2px}
   h1{font-size:1.6rem}
 }
@@ -146,8 +150,8 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
   <div class="sols">
     <div class="sol"><span class="k">1</span><div><h3>Write the rules down first</h3><p>Senior lawyers turn each topic into clear positions: fine as written, negotiate, or escalate. We supply a draft to correct. This alone might fix much of the delay, so we try it for 4 weeks with no AI.</p></div></div>
     <div class="sol"><span class="k">2</span><div><h3>The AI reads each contract on arrival</h3><p>It checks every clause against the written rules and lists anything off, quoting the exact contract line and naming the rule. If a quote isn't really in the contract, the item is escalated, not trusted.</p></div></div>
-    <div class="sol"><span class="k">3</span><div><h3>Sort into one of three lanes straight away</h3><p>Standard → a lawyer. Negotiable → paralegal drafts changes, a lawyer signs. Risky or unclear → a senior lawyer. No more read-then-requeue.</p></div></div>
-    <div class="sol"><span class="k">4</span><div><h3>People still read and sign everything</h3><p>A lawyer reads every contract in full and puts their name on it. The AI's report guides the read; it never replaces it. The one exception is small, clean deals (low value, no personal data, every clause standard): from launch, lawyers try a shorter "summary-first" read on those <i>and</i> still read in full, rating whether the short read was enough. Only after 59 safe ratings in a row may the general counsel switch the shorter read on.</p></div></div>
+    <div class="sol"><span class="k">3</span><div><h3>Sort into one of four categories straight away</h3><p>1 · Small, clean, clearly standard → a lawyer reads the summary and cited clauses. 2 · Standard but worth checking → a lawyer reads in full. 3 · Negotiable → paralegal drafts changes, a lawyer signs (two or more people). 4 · Risky or not covered → the owner lawyer reads in full and a senior lawyer decides the escalated items. No more read-then-requeue.</p></div></div>
+    <div class="sol"><span class="k">4</span><div><h3>People still read and sign everything</h3><p>A lawyer reads every contract and puts their name on it; only the depth changes. The AI's report guides the read; it never replaces it. The summary read (category 1) is earned first: during shadow mode lawyers read the summary, then the full contract, then mark the summary pass or no pass with a comment. Only after 59 passes in a row may the general counsel switch it on. Any lawyer who finds something the AI under-rated, in any category or in a spot-check, raises an escalation flag with a comment; nobody can lower one.</p></div></div>
     <div class="sol"><span class="k">5</span><div><h3>Nothing leaves without the right signatures</h3><p>The system won't produce the reply to the vendor until the right people have signed every changed clause, for this exact version. It then produces one locked file, and that is the only reply legal sends.</p></div></div>
     <div class="sol"><span class="k">6</span><div><h3>It gets better every week</h3><p>When a senior lawyer says an escalation wasn't needed, or a spot-check finds something the AI missed, that feeds a weekly one-hour session that improves the rules.</p></div></div>
   </div>
@@ -169,27 +173,27 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
       <li>Change the rules it is judged by</li>
     </ul></div>
   </div>
-  <p>To catch what the AI misses, about 1 in 10 standard and negotiable contracts (1 in 5 summary-first ones) is re-read blind by a lawyer who hasn't seen the AI's report.</p>
+  <p>To catch what the AI misses, about 1 in 10 category 2 and 3 contracts (1 in 5 category 1 candidates) is re-read blind by a lawyer who hasn't seen the AI's report.</p>
 </section>
 
 <section>
   <h2><span class="sec">5</span>Is it worth it? The honest numbers</h2>
   <div class="facts">
-    <div class="fact"><div class="n">~113 h</div><div class="l">legal time saved a quarter (25%), about $17k</div></div>
+    <div class="fact"><div class="n">~145 h</div><div class="l">legal time saved a quarter (32%), about $22k</div></div>
     <div class="fact"><div class="n">~$14k</div><div class="l">running cost a quarter (support + AI)</div></div>
     <div class="fact"><div class="n">10–14 wks</div><div class="l">engineering to build</div></div>
-    <div class="fact"><div class="n">~150 h</div><div class="l">one-off legal time before go-live</div></div>
+    <div class="fact"><div class="n">~170 h</div><div class="l">one-off legal time before go-live</div></div>
   </div>
-  <div class="quote"><b>The saved hours alone don't pay for it.</b> The case rests on speed (4–6 days down to 1 day for standard contracts, 2 for negotiable ones) and on fewer risky clauses slipping through. Both get measured before anyone approves the build. If writing the rules down already fixes the speed, we stop there.</div>
+  <div class="quote"><b>The saved hours cover running it, not building it.</b> The case rests on speed (4–6 days down to 1 day for standard contracts, 2 for negotiable ones) and on fewer risky clauses slipping through. Both get measured before anyone approves the build. If writing the rules down already fixes the speed, we stop there.</div>
 </section>
 
 <section>
   <h2><span class="sec">6</span>How we'd roll it out</h2>
   <div class="sols">
     <div class="sol"><span class="k">0</span><div><h3>Rules only, 4 weeks</h3><p>Lawyers use the written playbook. No AI. Measure turnaround.</p></div></div>
-    <div class="sol"><span class="k">1</span><div><h3>Shadow mode, about 10 weeks</h3><p>The AI reviews every contract in the background while lawyers work as today. We compare the two and fix the rules.</p></div></div>
+    <div class="sol"><span class="k">1</span><div><h3>Shadow mode, about 10 weeks</h3><p>The AI reviews every contract in the background while lawyers work as today. We compare the two and fix the rules. Lawyers also rate the summary read on every small clean deal.</p></div></div>
     <div class="sol"><span class="k">2</span><div><h3>Go live only when it's proven</h3><p>No confirmed misses in the blind sample, senior lawyers agree with at least 80% of its escalations, and few "not covered" clauses left. A single switch pauses it at any time.</p></div></div>
-    <div class="sol"><span class="k">3</span><div><h3>Earn the shorter read</h3><p>From go-live, small clean deals run the summary-first trial. Lawyers rate it on every one; unsafe ratings fix the rules. It switches on only on evidence.</p></div></div>
+    <div class="sol"><span class="k">3</span><div><h3>Switch on the summary read</h3><p>With 59 passes in a row, category 1 goes live; if not yet, rating continues after go-live. One no-pass rating, or a finding on a spot-checked candidate, sends it back to rating.</p></div></div>
   </div>
 </section>
 
@@ -211,14 +215,13 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
   <div class="tbl"><table>
     <thead><tr><th>File</th><th>What it covers</th></tr></thead>
     <tbody>
-      <tr><td>README</td><td>One-page overview and reading order</td></tr>
-      <tr><td>01 Problem and metrics</td><td>The problem, who feels it, costs, and the eight success measures</td></tr>
-      <tr><td>02 Delegation analysis</td><td>What the AI does, what people do, and why</td></tr>
-      <tr><td>03 Agent specification</td><td>Exactly how it behaves, step by step, for the team that builds it</td></tr>
-      <tr><td>03a Data contracts</td><td>File formats, commands and error messages</td></tr>
-      <tr><td>04 Validation design</td><td>Edge cases, failure handling, the go-live gate and 42 build checks</td></tr>
-      <tr><td>05 Assumptions and unknowns</td><td>Everything we guessed, and what to ask the client</td></tr>
-      <tr><td>Playbook v0</td><td>Our draft of the rules, for senior lawyers to correct</td></tr>
+      <tr><td>scenario-02-specs.md, Part 1</td><td>The problem, who feels it, costs, and the eight success measures</td></tr>
+      <tr><td>Part 2</td><td>What the AI does, what people do, and why</td></tr>
+      <tr><td>Part 3</td><td>Exactly how it behaves, step by step, for the team that builds it</td></tr>
+      <tr><td>Part 4</td><td>Edge cases, failure handling, the go-live gate and 44 build checks</td></tr>
+      <tr><td>Part 5</td><td>Everything we guessed, and what to ask the client</td></tr>
+      <tr><td>docs/03a-data-contracts.md</td><td>File formats, commands and error messages</td></tr>
+      <tr><td>docs/playbook-v0.md</td><td>Our draft of the rules, for senior lawyers to correct</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -293,7 +296,7 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
   <div class="tbl"><table>
     <thead><tr><th>Vague point</th><th>Why it matters</th><th>Working default</th></tr></thead>
     <tbody>
-      <tr><td>The rule covers <i>counteroffers</i>. Can a standard contract be accepted without a lawyer?</td><td>The biggest boundary question. Accepting unchanged terms can be riskier than countering, and it decides how much time the 70% saves.</td><td>A lawyer reads it in full and accepts it (our recommendation; the GC confirms)</td></tr>
+      <tr><td>The rule covers <i>counteroffers</i>. Can a standard contract be accepted without a lawyer?</td><td>The biggest boundary question. Accepting unchanged terms can be riskier than countering, and it decides how much time the 70% saves.</td><td>A lawyer reads and accepts every contract, at a depth set by its category (our recommendation; the GC confirms)</td></tr>
       <tr><td>"Sign-off on the specific clauses": per clause or per counteroffer?</td><td>Sets the data model, and decides whether a sign-off means anything or becomes a rubber stamp.</td><td>Per clause</td></tr>
       <tr><td>Do paralegal redlines count as review?</td><td>The rule says <i>named lawyer</i>, so the 20% lane still waits for a lawyer.</td><td>Paralegal drafts, lawyer signs</td></tr>
       <tr><td>Is 70/20/10 counted per contract or per clause?</td><td>One risky clause sends a whole contract to a senior lawyer.</td><td>Tier per contract, sign-off per clause</td></tr>
@@ -357,7 +360,7 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
 <section>
   <h2><span class="sec">§8</span>Decisions for this discussion</h2>
   <ol class="decide">
-    <li><b>Standard contracts:</b> keep a lawyer in the loop with one-click approval, or let the agent clear them alone? This drives most of the business case. <span class="tag t-assumed">landed: lawyer reads in full and accepts; summary-first trial for small clean deals</span></li>
+    <li><b>Standard contracts:</b> keep a lawyer in the loop with one-click approval, or let the agent clear them alone? This drives most of the business case. <span class="tag t-assumed">landed: four categories; a lawyer reads every contract, depth set by risk</span></li>
     <li><b>Scope:</b> include routing and queueing (directions B and E), or stay with clause review and the sign-off gate (A, C, D)? <span class="tag t-assumed">landed: all five, after a 4-week playbook-only test</span></li>
     <li><b>Working assumption for senior capacity:</b> one senior lawyer or several? Pick one and state it, since the brief doesn't say. <span class="tag t-assumed">landed: plan for one; the GC can be second approver</span></li>
   </ol>
@@ -368,7 +371,7 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
 <div id="spec" class="view" hidden>
 
 <header style="display:flex;flex-direction:column;gap:12px">
-  <div class="eyebrow">Module 1 · Scenario 2 · Design overview · matches spec draft 12 + summary-first trial</div>
+  <div class="eyebrow">Module 1 · Scenario 2 · Design overview · matches spec draft 13, four categories</div>
   <h1>How the contract review agent works</h1>
   <p class="lede">A readable overview of files 01–05. One AI call reads each contract. A thin layer of code checks its work, routes the contract and enforces the sign-off rule. People decide and sign.</p>
   <div class="quote"><b>Two rules bound the AI.</b> No quote, no trust: every finding must quote the contract, and a quote that isn't found escalates. And code can raise a risk level, never lower one.</div>
@@ -380,6 +383,7 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
     <span><span class="sw sw-agent"></span>AI</span>
     <span><span class="sw sw-human"></span>Person decides</span>
     <span><span class="sw sw-code"></span>Code, no judgment</span>
+    <span><span class="sw" style="background:var(--risk)"></span>Escalation</span>
   </div>
   <div class="flow">
     <div class="node own-human"><span class="who">Intake</span><span>Procurement uploads the contract and deal facts <small>vendor, contract type, annual value, personal data, critical service</small></span></div>
@@ -391,13 +395,19 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
     <div class="node own-agent"><span class="who">AI review</span><span>One call reads the whole contract against the playbook <small>For each topic: the rule it meets, the exact quote, a confidence level and what is vague</small></span></div>
     <div class="arrow">↓</div>
     <div class="node own-code"><span class="who">Check</span><span>Verify every quote and rule id; scan for hidden or planted text; apply deal-value rules <small>Any failure escalates that item. Two invalid AI responses send the whole contract to manual review</small></span></div>
-    <div class="arrow">↓ lane = the most severe item</div>
+    <div class="arrow">↓ category = the most severe item, plus the category 1 conditions</div>
     <div class="lanes4">
-      <div class="lane l1"><b>Standard</b><span>A lawyer reads in full and accepts. Small clean deals: summary-first trial, rated</span></div>
-      <div class="lane l0"><b>Spot-check</b><span>~10% (20% summary-first): lawyer reads blind, before seeing the report</span></div>
-      <div class="lane l2"><b>Negotiable</b><span>Paralegal drafts; lawyer signs each change</span></div>
-      <div class="lane l3"><b>Escalate</b><span>Senior lawyer decides and signs</span></div>
+      <div class="lane l0"><b>Cat 1 · Summary read</b><span class="tag t-unknown">share unknown</span><span><i>When:</i> every topic standard at high confidence, small deal, no personal data, not critical, no flags, valid definitions</span><span><i>Who:</i> one lawyer reads the summary, items, definitions and cited clauses</span></div>
+      <div class="lane l1"><b>Cat 2 · Full read</b><span class="tag t-assumed">rest of ~70%</span><span><i>When:</i> every topic standard, but fails a category 1 condition (or low/medium confidence)</span><span><i>Who:</i> one lawyer reads in full</span></div>
+      <div class="lane l2"><b>Cat 3 · Team review</b><span class="tag t-given">~20%</span><span><i>When:</i> a fallback (D) rule or a G-7 flag; nothing escalated</span><span><i>Who:</i> paralegal drafts the flagged clauses; owner lawyer reads in full and signs each change</span></div>
+      <div class="lane l3"><b>Cat 4 · Senior review</b><span class="tag t-given">~10%</span><span><i>When:</i> an escalate (E) rule, "not covered" (NC), a G-1…6 flag or a failed check</span><span><i>Who:</i> owner lawyer reads in full; senior lawyer decides and signs the escalated items</span></div>
     </div>
+    <div class="trio">
+      <div class="node own-risk"><span class="who">Escalation flag</span><span>Any category, and any spot-check <small>A lawyer who finds more raises it with a comment. Logged, kept in the case library, reviewed at the weekly clinic. Nobody can lower one</small></span></div>
+      <div class="node own-code"><span class="who">Spot-checks</span><span>Blind, and they always win <small>10% of categories 2–3, 20% of category 1 candidates: read in full before the report opens</small></span></div>
+      <div class="node own-agent"><span class="who">Ask</span><span>Follow-up chat <small>Answers quote the contract; read-only; "not found" is labelled "not a check"</small></span></div>
+    </div>
+    <div class="node own-human"><span class="who">Earning cat 1</span><span>Summary → full read → pass / no pass with a comment, on every candidate, from shadow mode <small>59 passes in a row, then the general counsel switches it on. Live: 20% spot-checked, 10% keep being rated, 70% summary read. One no pass or spot-check finding sends it back to the trial automatically</small></span></div>
     <div class="arrow">↓</div>
     <div class="node own-code"><span class="who">Release gate</span><span>Releases only when the right people signed every item, for this exact contract, playbook and draft <small>Lists every problem when blocked. A paralegal never signs. Any later edit cancels the affected sign-offs</small></span></div>
     <div class="split">
@@ -417,8 +427,8 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
       <tr><td>Extract text, check quotes, route, run the release gate</td><td>Code</td><td>Fixed rules; nothing to interpret</td></tr>
       <tr><td>Read the contract against the playbook</td><td>AI</td><td>Its only real effect is who looks first; every finding is checked</td></tr>
       <tr><td>Answer follow-up questions</td><td>AI, information only</td><td>Can't change any lane, verdict or sign-off</td></tr>
-      <tr><td>Accept a contract</td><td>Lawyer, after a full read</td><td>Their name is on it <span class="tag t-assumed">our recommendation; GC to confirm</span></td></tr>
-      <tr><td>Accept a small clean deal on a summary-first read</td><td>Lawyer, only once the mode is on</td><td>Trial from launch: lawyers still read in full and rate it; on only after 59 safe ratings in a row</td></tr>
+      <tr><td>Accept a contract</td><td>Lawyer, after a full read (categories 2–4)</td><td>Their name is on it <span class="tag t-assumed">our recommendation; GC to confirm</span></td></tr>
+      <tr><td>Accept a small clean deal on a summary read (category 1)</td><td>Lawyer, once switched on</td><td>Earned in shadow mode: lawyers still read in full and rate it; on only after 59 passes in a row</td></tr>
       <tr><td>Draft changes</td><td>Paralegal; a lawyer signs</td><td>The general counsel's rule</td></tr>
       <tr><td>Decide escalated items</td><td>Senior lawyer</td><td>Accountability can't be handed to a system</td></tr>
       <tr><td>Write and change the rules</td><td>Senior lawyers</td><td>Deciding what is risky is the core legal judgment</td></tr>
@@ -438,7 +448,7 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
       <tr><td>Escalations a senior lawyer agrees were needed</td><td><span class="tag t-unknown">new</span></td><td>At least 80%</td></tr>
       <tr><td>Missed risky clauses (blind spot-checks)</td><td><span class="tag t-unknown">to measure</span></td><td>No worse than today</td></tr>
       <tr><td>Replies sent without a valid release</td><td>Not enforced</td><td>0, audited monthly</td></tr>
-      <tr><td>Legal-team hours a quarter</td><td>~450</td><td>340 or fewer</td></tr>
+      <tr><td>Legal-team hours a quarter</td><td>~450</td><td>340 or fewer (320 once category 1 is on)</td></tr>
       <tr><td>Clauses the playbook doesn't cover</td><td><span class="tag t-unknown">new</span></td><td>10% or less per topic</td></tr>
     </tbody>
   </table></div>
@@ -467,14 +477,14 @@ code{font-family:var(--f-mono);font-size:.85em;background:var(--accent-soft);pad
     <li><b>The rules can be written down.</b> Our draft playbook is a guess for senior lawyers to correct.</li>
     <li><b>The delay is inside legal.</b> Unproven; we measure 50 recent contracts first.</li>
     <li><b>Contracts may go to an external AI model.</b> Must be confirmed in week 1, before any real contract is sent.</li>
-    <li><b>A guided read takes 60 minutes instead of 90.</b> The cost figures depend on it; a pilot measures it.</li>
+    <li><b>A guided read takes 60 minutes instead of 90, a summary read 20.</b> The cost figures depend on it; a pilot and the shadow ratings measure it.</li>
     <li><b>There may be only one senior lawyer.</b> If so, they are the limit; the general counsel can act as second approver.</li>
-    <li><b>Enough deals are small and clean</b> for the summary-first trial to collect 59 ratings in about two months.</li>
+    <li><b>About 40% of standard deals are small and clean.</b> Unknown until shadow mode measures it: anywhere from none to half gives ~113–152 hours saved. At ~6–7 a week, 59 passes in a row most likely land some weeks after go-live, so the first live quarter saves nearer 113–130 hours.</li>
   </ol>
 </section>
 </div>
 
-<p class="foot">Practice work for the EPAM AI FDE program, Module 1. Figures come from the scenario brief. Everything tagged assumed or unknown is our inference and needs client confirmation. Full deliverables are in <code>module-1/01</code>–<code>05</code>; the design overview summarises <code>03-agent-specification.md</code> (draft 12) and <code>03a-data-contracts.md</code>. Start with <code>module-1/README.md</code>.</p>
+<p class="foot">Practice work for the EPAM AI FDE program, Module 1. Figures come from the scenario brief. Everything tagged assumed or unknown is our inference and needs client confirmation. The full spec is <code>module-1/practice/scenario-02-specs.md</code>; the design overview summarises its Part 3 and <code>docs/03a-data-contracts.md</code>.</p>
 
 </div>
 

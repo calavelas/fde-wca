@@ -2,7 +2,7 @@
 
 **Status:** draft 2
 
-The exact formats, hashes and messages that [03](03-agent-specification.md) refers to.
+The exact formats, hashes and messages that [03](../scenario-02-specs.md#part-3-agent-specification) refers to.
 A coding agent builds from this file plus the D-rules in 03. Types use a compact
 TypeScript-like notation: `?` means optional, `|` means one of, `[]` means a list.
 Every field not marked optional is required. Unknown fields are rejected.
@@ -17,7 +17,11 @@ Playbook {
   version: string                     // "v0", "v1", "v1.1" …
   status: "draft" | "active" | "recalled"
   authored_by: string
+  authored_by_role: "senior_lawyer" | "general_counsel"
   approved_by?: string                // required when status = "active"; must differ from authored_by (D-9)
+  approved_by_role?: "senior_lawyer" | "general_counsel"   // required with approved_by
+  model: string                       // pinned model id (03 D-2); not rendered into the prompt
+  prompt_version: string              // version of the fixed instructions; not rendered into the prompt
   hotfix_until?: string               // YYYY-MM-DD, for a single-approver hotfix (D-9)
   topics: Topic[]                     // exactly: LC, IN, DP, IP, TM, SL, GL in v0
   g_rules: GRule[]
@@ -47,10 +51,15 @@ Policy {
   spot_check_rate: number             // 0.0–1.0
   high_value_threshold: number        // annual value, in policy_currency; > 0
   policy_currency: string             // ISO 4217, e.g. "USD"
-  confidence_moves_lanes: boolean
-  summary_first_mode: "off" | "trial" | "on"   // "trial" at go-live; "on" only by the general counsel (04 §5)
-  summary_first_max_value: number     // annual value, in policy_currency
+  summary_first_mode: "off" | "trial" | "on"   // starting value only: the current mode is the latest
+                                      // ModeChange in decisions.jsonl (03 D-5); "on" only by the general counsel
+  summary_first_max_value: number     // annual value, in policy_currency; > 0; changes restart the run of passes
   summary_first_spot_check_rate: number // 0.0–1.0, default 0.2
+  summary_first_rating_rate: number   // 0.0–1.0, default 0.1: continued ratings in mode "on" (03 D-5)
+  // summary_first_mode "on" and summary_first_max_value: general counsel only;
+  // "trial"/"off": senior lawyer or general counsel; code may only set "trial" (03 D-5);
+  // publish carries summary_first_mode over from the active version (03 D-9)
+  // every command that needs the mode reads it from decisions.jsonl, never from a playbook file
 }
 ```
 
@@ -75,7 +84,8 @@ DealContext {
 }
 ```
 
-A missing optional field raises `flag:context_missing` (D-4). `deal_value_band` for the
+A missing optional field raises `flag:context_missing` (D-4); the `fx_` fields count
+only when `currency` ≠ `policy_currency`. `deal_value_band` for the
 case library is computed by code: `<50k`, `50k–250k`, `250k–1M`, `>1M`, on
 `annual_value` × `fx_rate_to_policy_currency`. When the currency differs and the rate is
 missing, the band is `unknown`, `high_value` is not computed, and `context_missing` is
@@ -88,9 +98,10 @@ This JSON Schema is passed to the model as the structured-output format.
 ```json
 {
   "type": "object", "additionalProperties": false,
-  "required": ["summary", "topics", "flags"],
+  "required": ["summary", "definitions_lines", "topics", "flags"],
   "properties": {
     "summary": { "type": "string", "maxLength": 800 },
+    "definitions_lines": { "type": "array", "items": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 } },
     "topics": { "type": "array", "items": {
       "type": "object", "additionalProperties": false,
       "required": ["topic_id", "found", "clauses"],
@@ -146,8 +157,11 @@ Report {
   route: "lawyer_approval" | "team_review" | "senior_lawyer"
   spot_check: boolean
   read_tier: "full" | "summary_first_trial" | "summary_first"   // 03, D-5
+  category: 1 | 2 | 3 | 4             // 03 D-5: 1 summary read, 2 full read, 3 team review, 4 senior review
   summary_first_conditions: { value: boolean; no_personal_data: boolean; not_critical: boolean;
-                              all_standard_high: boolean; no_flags_nc_raises: boolean }
+                              all_standard_high: boolean; no_flags_nc_raises: boolean;
+                              definitions_valid: boolean }
+  definitions_lines: [number, number][] // from the agent; shown in the summary-first view
   owner?: string                      // the lawyer who accepts the contract (D-5)
   blind_findings?: Missed[]           // spot-checked contracts: submitted before the report opens
   summary: string
@@ -185,10 +199,12 @@ Signoffs {
   acceptance?: {
     name: string; role: "lawyer" | "senior_lawyer" | "general_counsel"
     revision: number                   // the revision the acceptor saw
-    read: "full" | "summary_first"     // "full" for read_tier full or summary_first_trial
+    timestamp: string                  // ISO 8601 UTC; orders ratings for the run of passes
+    read: "full" | "summary_first"     // "full" for read_tier full or summary_first_trial, and always when spot_check
     provisional?: "accept" | "raise"   // trial: decision after the summary-first view only
-    summary_first_rating?: { verdict: "safe" | "unsafe"; missed: Missed[];
-                             minutes_summary: number; minutes_full: number }   // required for summary_first_trial
+    summary_first_rating?: { verdict: "pass" | "no_pass"; comment: string; missed: Missed[];
+                             minutes_summary: number; minutes_full: number }   // required for summary_first_trial;
+                                       // comment non-empty; missed non-empty when no_pass
     full_review: boolean               // true = read before seeing the AI report (spot-check)
     ai_missed: Missed[]                // empty list = nothing missed
   }
@@ -215,6 +231,14 @@ marked-up PDF, plus a cover sheet).
 Decision { review_id; contract_sha256; item_id: string | "contract"; rule_id: string | null;
            kind; raised_by: "agent" | "code" | "person"; agent_status; confidence;
            verdict: "agree" | "overturn"; name; role; note; timestamp }
+ModeChange { kind: "summary_first_mode"; from: "off" | "trial" | "on"; to: "off" | "trial" | "on";
+             by: string; role: string | "code"; reason: string; review_id: string | null; timestamp }
+RunReset { kind: "summary_first_run_reset"; playbook_version: string; reason: string; timestamp }
+Raise { kind: "raise_event"; review_id; item_id; to: "deviation" | "escalate"; by; role;
+        spot_check: boolean; note; timestamp }   // every raise, with its required comment
+// decisions.jsonl holds all four; summary-first ratings live on the acceptance (§5).
+// The run of passes counts ratings with a timestamp after the latest no_pass,
+// ModeChange to "trial" (by code or a person), or RunReset.
 CaseRecord {
   case_id; deal_id; vendor; contract_type; deal_value_band; topics_hit: string[]; rules_hit: string[]
   playbook_version; agent_tier; final_lane; escalation_reason: string | null
@@ -230,7 +254,7 @@ CaseRecord {
 | Value | Computed over |
 | ----- | ------------- |
 | `contract_sha256` | SHA-256 of the extracted UTF-8 text, line endings converted to `\n`, without the `L<n>: ` prefixes |
-| `playbook_sha256` | SHA-256 of canonical JSON of the playbook **without `policy` and `status`** (keys sorted, separators `,` and `:`, UTF-8, no ASCII escaping) |
+| `playbook_sha256` | SHA-256 of canonical JSON of the playbook **without `policy`, `status`, the four `*_by` fields, `model` and `prompt_version`** (the eval run records model and prompt separately) (keys sorted, separators `,` and `:`, UTF-8, no ASCII escaping) |
 | `redline_sha256` | SHA-256 of the item's changes sorted by `lines[0]`, each written as `item_id + "\n" + op + "\n" + "<a>-<b>" + "\n" + text + "\n"` and concatenated. `text` is hashed **exactly as written** (no normalisation), so any edit changes the hash |
 | `package_sha256` | SHA-256 of the outbound zip (03, D-7 rule 8) |
 
@@ -250,11 +274,19 @@ clause_check review  <contract.txt> <playbook.json> <report.json> --context <con
                      [--previous-report <report.json> --previous <prev.txt>]
                      [--cases <cases.jsonl>] [--agent-response <attempts.json>]
 clause_check raise   <report.json> (--item <item_id> | --lines <a>-<b> | --contract) --to <deviation|escalate> --by <name> --role <role> --note <text>
+                     --playbook <playbook.json> --decisions <decisions.jsonl>   # logs the Raise; runs the category 1 fallback (03 D-5)
 clause_check manual  <contract.txt> <playbook.json> <report.json> --context <context.json>   # creates a MANUAL_REVIEW report with no agent items
-clause_check release <report.json> <playbook.json> <signoffs.json> [--redlines <redlines.json>] [--package-out <file>]
-clause_check decide  <report.json> <decisions.jsonl> <item_id|contract> <agree|overturn> <name> <role> [note]
-clause_check stats   <decisions.jsonl> [--reports <dir>]       # M8 needs the reports
-clause_check publish <playbook.json> --eval-manifest <manifest.json> [--hotfix]
+clause_check release <report.json> <playbook.json> <signoffs.json> [--redlines <redlines.json>] [--package-out <file>] [--decisions <decisions.jsonl>]
+                     # --decisions is required for any summary-first candidate: it gives the current mode (D-7 rule 3), and a
+                     # continued no_pass runs the category 1 fallback even if the release itself is blocked (exit 1 without it)
+clause_check decide  <report.json> <decisions.jsonl> <item_id|contract> <agree|overturn> <name> <role> [note] [--playbook <playbook.json>]
+                     # --playbook is required for a contract verdict on a spot-checked candidate (exit 1 without it)
+clause_check mode    <playbook.json> <decisions.jsonl> <off|trial|on> --by <name> --role <role> --reason <text>
+                     [--signoffs <dir>] [--accept-30] [--max-value <amount>]
+                     # "on" needs --signoffs and role general_counsel; --max-value needs general_counsel and logs a RunReset
+clause_check stats   <decisions.jsonl> [--reports <dir>] [--signoffs <dir>]   # M8 needs the reports; the run of passes needs the sign-offs
+clause_check publish <playbook.json> --eval-manifest <manifest.json> --previous <active_playbook.json>
+                     --decisions <decisions.jsonl> [--hotfix]   # diffs against the active version: hotfix scope, RunReset, mode carried over
 clause_check ask     <report.json> <contract.txt> <playbook.json> <question> [--cases <cases.jsonl>] [--agent-response <answer.json>]
 ```
 
@@ -285,8 +317,8 @@ clause_check ask     <report.json> <contract.txt> <playbook.json> <question> [--
 | `ACCEPTANCE_REQUIRED` | `acceptance: lawyer approval required` |
 | `DRAFT_INVALID` | `draft: accept_as_written must match the changes` |
 | `FULL_REVIEW_REQUIRED` | `acceptance: spot-checked contract needs full_review` |
-| `READ_TIER_MISMATCH` | `acceptance: this contract needs a <read_tier> read` |
-| `RATING_REQUIRED` | `acceptance: trial candidate needs a summary-first rating` |
+| `READ_TIER_MISMATCH` | `acceptance: this contract needs read "<expected_read>"` |
+| `RATING_REQUIRED` | `acceptance: trial candidate needs a summary-first rating with a comment (and missed lines for no_pass)` |
 | `NO_SIGNOFF` | `<item_id>: no sign-off` |
 | `WRONG_ROLE` | `<item_id>: needs <role>, signed by <role>` |
 | `CONTRACT_MISMATCH` | `sign-offs are for a different contract` |
